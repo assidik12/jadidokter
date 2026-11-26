@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum EducationLevel {
+  SMP
+  SMA
+}
+
+enum QuestionType {
+  PIN_3D
+  CASE_MCQ
+}
+
+model User {
+  id             String         @id @default(cuid())
+  name           String
+  email          String         @unique
+  educationLevel EducationLevel @default(SMA) @map("education_level")
+  totalXp        Int            @default(0) @map("total_xp")
+  progress       UserProgress[]
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model AnatomyModule {
+  id         String         @id @default(cuid())
+  slug       String         @unique
+  titleId    String         @map("title_id")
+  glbUrl     String         @map("glb_url")
+  difficulty String         @default("DASAR")
+  orderIndex Int            @map("order_index")
+  hotspots   OrganHotspot[]
+  questions  QuizQuestion[]
+  progress   UserProgress[]
+  createdAt  DateTime       @default(now()) @map("created_at")
+  updatedAt  DateTime       @updatedAt @map("updated_at")
+
+  @@map("anatomy_modules")
+}
+
+model OrganHotspot {
+  id            String        @id @default(cuid())
+  moduleId      String        @map("module_id")
+  meshName      String        @map("mesh_name")
+  nameId        String        @map("name_id")
+  nameLatin     String        @map("name_latin")
+  summarySmp    String        @map("summary_smp") @db.Text
+  summarySma    String        @map("summary_sma") @db.Text
+  cameraPosJson Json          @map("camera_pos_json")
+  module        AnatomyModule @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+
+  @@unique([moduleId, meshName])
+  @@map("organ_hotspots")
+}
+
+model QuizQuestion {
+  id             String        @id @default(cuid())
+  moduleId       String        @map("module_id")
+  questionText   String        @map("question_text") @db.Text
+  type           QuestionType  @default(PIN_3D)
+  targetMeshName String        @map("target_mesh_name")
+  explanationId  String        @map("explanation_id") @db.Text
+  module         AnatomyModule @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+
+  @@map("quiz_questions")
+}
+
+model UserProgress {
+  id           String        @id @default(cuid())
+  userId       String        @map("user_id")
+  moduleId     String        @map("module_id")
+  masteryScore Int           @default(0) @map("mastery_score")
+  completedAt  DateTime?     @map("completed_at")
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  module       AnatomyModule @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, moduleId])
+  @@map("user_progress")
+}
