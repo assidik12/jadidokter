@@ -1,9 +1,17 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
+import {
+  ArrowLeft,
+  Box,
+  PanelLeftClose,
+  PanelLeftOpen,
+  PanelRightClose,
+  PanelRightOpen,
+  Upload,
+} from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { type ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import { SceneCanvas } from "@/components/canvas/SceneCanvas";
 import { AITutorPanel } from "@/components/hud/AITutorPanel";
 import { QuizOverlay } from "@/components/hud/QuizOverlay";
@@ -49,6 +57,19 @@ export function PlayWorkspace() {
   const [data, setData] = useState<ModulePayloadResponse | null>(null);
   const [loadedSlug, setLoadedSlug] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [showLeft, setShowLeft] = useState(true);
+  const [showRight, setShowRight] = useState(true);
+  const [customGlbUrl, setCustomGlbUrl] = useState<string | null>(null);
+  const [customGlbName, setCustomGlbName] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleUploadCustomGlb = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const objectUrl = URL.createObjectURL(file);
+    setCustomGlbUrl(objectUrl);
+    setCustomGlbName(file.name);
+  };
 
   const loading = loadedSlug !== slug;
 
@@ -69,6 +90,8 @@ export function PlayWorkspace() {
         if (active) {
           setSelectedMesh(null);
           resetExplored();
+          setCustomGlbUrl(null);
+          setCustomGlbName(null);
           setErrorMsg(null);
           setData(payload);
           setLoadedSlug(slug);
@@ -125,22 +148,36 @@ export function PlayWorkspace() {
     data.module.difficulty
   );
 
+  const gridColsClass =
+    showLeft && showRight
+      ? "lg:grid-cols-[256px_minmax(0,1fr)_370px]"
+      : showLeft
+        ? "lg:grid-cols-[256px_minmax(0,1fr)]"
+        : showRight
+          ? "lg:grid-cols-[minmax(0,1fr)_370px]"
+          : "lg:grid-cols-[minmax(0,1fr)]";
+
+  const canvasColStart = showLeft ? "lg:col-start-2" : "lg:col-start-1";
+  const rightColStart = showLeft ? "lg:col-start-3" : "lg:col-start-2";
+
   return (
-    <main className="grid bg-cream lg:h-[calc(100dvh-44px)] lg:grid-cols-[280px_minmax(0,1fr)_420px] lg:grid-rows-[64px_minmax(0,1fr)]">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-white px-6 py-2 lg:col-span-3 lg:py-0">
-        <div className="flex items-center gap-4">
+    <main
+      className={`grid bg-cream lg:h-[calc(100dvh-44px)] lg:grid-rows-[56px_minmax(0,1fr)] ${gridColsClass}`}
+    >
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-white px-3 py-2 lg:col-span-full lg:px-5 lg:py-0">
+        <div className="flex items-center gap-2.5 sm:gap-4">
           <Link
             href="/"
             aria-label="Kembali ke beranda"
-            className="flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-white text-ink transition hover:bg-sand"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-white text-ink transition hover:bg-sand sm:h-11 sm:w-11"
           >
-            <ArrowLeft className="h-[18px] w-[18px]" />
+            <ArrowLeft className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
           </Link>
           <div>
-            <h1 className="font-serif text-xl font-semibold leading-tight">
+            <h1 className="font-serif text-base font-semibold leading-tight sm:text-xl">
               {title}
             </h1>
-            <p className="text-[13px] text-muted">{subtitle}</p>
+            <p className="text-[11px] text-muted sm:text-[13px]">{subtitle}</p>
           </div>
         </div>
 
@@ -177,6 +214,27 @@ export function PlayWorkspace() {
             ))}
           </select>
 
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".glb,.gltf"
+            onChange={handleUploadCustomGlb}
+            className="hidden"
+          />
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            title="Muat file .glb kustom dari komputer"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-line bg-cream px-2.5 py-1 text-xs font-semibold text-ink transition hover:border-crimson"
+          >
+            <Box className="h-3.5 w-3.5 text-crimson" />
+            <span className="hidden md:inline">
+              {customGlbName ??
+                data.module.glbUrl.replace("/models/", "")}
+            </span>
+            <Upload className="h-3 w-3 text-muted" />
+          </button>
+
           <span className="text-muted">
             {exploredCount} dari {total} struktur
           </span>
@@ -193,19 +251,49 @@ export function PlayWorkspace() {
               style={{ width: `${progress}%` }}
             />
           </span>
-          <span className="rounded-full bg-rose-soft px-3.5 py-2 text-crimson-dark">
+          <span className="rounded-full bg-rose-soft px-3 py-1.5 text-crimson-dark">
             {xp} XP
           </span>
+
+          <div className="hidden items-center gap-1.5 lg:flex">
+            <button
+              type="button"
+              onClick={() => setShowLeft((prev) => !prev)}
+              aria-pressed={showLeft}
+              title={showLeft ? "Sembunyikan daftar struktur" : "Tampilkan daftar struktur"}
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-cream text-ink transition hover:bg-sand"
+            >
+              {showLeft ? (
+                <PanelLeftClose className="h-4 w-4" />
+              ) : (
+                <PanelLeftOpen className="h-4 w-4" />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowRight((prev) => !prev)}
+              aria-pressed={showRight}
+              title={showRight ? "Sembunyikan AI Tutor" : "Tampilkan AI Tutor"}
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-cream text-ink transition hover:bg-sand"
+            >
+              {showRight ? (
+                <PanelRightClose className="h-4 w-4" />
+              ) : (
+                <PanelRightOpen className="h-4 w-4" />
+              )}
+            </button>
+          </div>
         </div>
       </header>
 
       <section
         aria-label="Model 3D interaktif"
-        className="relative m-4 min-h-[460px] overflow-hidden rounded-3xl lg:col-start-2 lg:row-start-2 lg:min-h-0"
+        className={`relative m-1.5 h-[62dvh] min-h-[380px] overflow-hidden rounded-2xl lg:row-start-2 lg:m-2 lg:h-auto lg:min-h-0 ${canvasColStart}`}
       >
         <div className="absolute inset-0">
           <SceneCanvas
             moduleSlug={data.module.slug}
+            glbUrl={customGlbUrl ?? data.module.glbUrl}
             hotspots={data.hotspots}
             moduleTitle={data.module.titleId}
           />
@@ -223,19 +311,25 @@ export function PlayWorkspace() {
         />
       </section>
 
-      <div className="lg:col-start-1 lg:row-start-2 lg:min-h-0 lg:overflow-hidden">
-        <StructureSidebar
-          hotspots={data.hotspots}
-          moduleSlug={data.module.slug}
-        />
-      </div>
+      {showLeft && (
+        <div className="lg:col-start-1 lg:row-start-2 lg:min-h-0 lg:overflow-hidden">
+          <StructureSidebar
+            hotspots={data.hotspots}
+            moduleSlug={data.module.slug}
+          />
+        </div>
+      )}
 
-      <div className="m-4 lg:col-start-3 lg:row-start-2 lg:m-4 lg:ml-0 lg:min-h-0">
-        <AITutorPanel
-          key={selectedMesh ?? "none"}
-          hotspots={data.hotspots}
-        />
-      </div>
+      {showRight && (
+        <div
+          className={`m-2 lg:row-start-2 lg:m-2 lg:ml-0 lg:min-h-0 ${rightColStart}`}
+        >
+          <AITutorPanel
+            key={selectedMesh ?? "none"}
+            hotspots={data.hotspots}
+          />
+        </div>
+      )}
     </main>
   );
 }

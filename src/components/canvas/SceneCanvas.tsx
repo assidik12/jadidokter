@@ -19,6 +19,7 @@ import type { OrganHotspotDTO } from "@/types/anatomy";
 
 interface SceneCanvasProps {
   moduleSlug: string;
+  glbUrl?: string;
   hotspots: OrganHotspotDTO[];
   moduleTitle: string;
 }
@@ -42,6 +43,7 @@ function subscribeNoop() {
 
 export function SceneCanvas({
   moduleSlug,
+  glbUrl,
   hotspots,
   moduleTitle,
 }: SceneCanvasProps) {
@@ -90,7 +92,7 @@ export function SceneCanvas({
   return (
     <div className="relative h-full w-full overflow-hidden rounded-3xl bg-stage bg-[radial-gradient(circle_at_50%_45%,#2A2F3B,#15181F_70%)]">
       {/* Legenda Visual */}
-      <div className="pointer-events-none absolute left-3 top-3 z-10 flex flex-wrap items-center gap-3 rounded-xl border border-slate-800/80 bg-slate-950/80 px-3 py-1.5 text-[11px] text-slate-200 backdrop-blur">
+      <div className="pointer-events-none absolute left-2.5 top-2.5 z-10 flex max-w-[calc(100%-6.75rem)] flex-wrap items-center gap-x-2.5 gap-y-1 rounded-xl border border-slate-800/80 bg-slate-950/80 px-2.5 py-1 text-[10px] text-slate-200 backdrop-blur sm:left-3 sm:top-3 sm:max-w-none sm:gap-3 sm:px-3 sm:py-1.5 sm:text-[11px]">
         {legendItems.map((item) => (
           <span key={item.label} className="inline-flex items-center gap-1.5">
             <span className={`h-2.5 w-2.5 rounded-full ${item.dotClass}`} />
@@ -152,7 +154,7 @@ export function SceneCanvas({
         }}
       >
         <Lighting />
-        <AnatomySceneAssembly slug={moduleSlug} />
+        <AnatomySceneAssembly slug={moduleSlug} glbUrl={glbUrl} />
         <CameraRig
           selectedMesh={selectedMesh}
           hotspots={hotspots}

@@ -9,6 +9,7 @@ import {
   LymphaticAssembly,
   ReproductiveAssembly,
 } from "@/components/canvas/assemblies/FoundationAssemblies";
+import { GlbModelAssembly } from "@/components/canvas/assemblies/GlbModelAssembly";
 import { HeartAssembly } from "@/components/canvas/assemblies/HeartAssembly";
 import { MuscleAssembly } from "@/components/canvas/assemblies/MuscleAssembly";
 import { NervousAssembly } from "@/components/canvas/assemblies/NervousAssembly";
@@ -82,7 +83,7 @@ export const MODULE_LEGENDS: Record<string, LegendItem[]> = {
   ],
 };
 
-export function AnatomySceneAssembly({ slug }: { slug: string }) {
+function renderProceduralFallback(slug: string) {
   switch (slug) {
     case "rangka":
       return <SkeletonAssembly />;
@@ -110,4 +111,22 @@ export function AnatomySceneAssembly({ slug }: { slug: string }) {
     default:
       return <HeartAssembly />;
   }
+}
+
+export function AnatomySceneAssembly({
+  slug,
+  glbUrl,
+}: {
+  slug: string;
+  glbUrl?: string;
+}) {
+  const fallback = renderProceduralFallback(slug);
+
+  if (!glbUrl) {
+    return fallback;
+  }
+
+  return (
+    <GlbModelAssembly glbUrl={glbUrl} slug={slug} fallback={fallback} />
+  );
 }

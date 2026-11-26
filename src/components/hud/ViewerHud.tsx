@@ -102,18 +102,18 @@ export function ViewerHud({ moduleSlug, hotspots, hasQuiz }: ViewerHudProps) {
       </div>
 
       {/* Bottom control bar */}
-      <div className="pointer-events-auto absolute bottom-6 left-1/2 flex max-w-[calc(100%-2rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-x-5 gap-y-1 rounded-[28px] bg-cream px-5 py-1.5 text-sm font-semibold shadow-lg">
+      <div className="pointer-events-auto absolute inset-x-2.5 bottom-2.5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 rounded-2xl bg-cream/95 px-3 py-1.5 text-xs font-semibold shadow-lg backdrop-blur sm:inset-x-auto sm:bottom-5 sm:left-1/2 sm:max-w-[calc(100%-2rem)] sm:-translate-x-1/2 sm:gap-x-4 sm:rounded-[28px] sm:px-5 sm:text-sm">
         <button
           type="button"
           onClick={resetView}
-          className="inline-flex min-h-11 items-center gap-2 text-ink hover:text-crimson"
+          className="inline-flex min-h-9 items-center gap-1.5 text-ink hover:text-crimson sm:min-h-11 sm:gap-2"
         >
-          <RotateCcw className="h-4 w-4" />
-          Putar ulang
+          <RotateCcw className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+          <span>Putar ulang</span>
         </button>
 
-        <label className="flex min-h-11 items-center gap-2.5 text-ink">
-          Mode pisah
+        <label className="flex min-h-9 items-center gap-1.5 text-ink sm:min-h-11 sm:gap-2.5">
+          <span>Pisah</span>
           <input
             type="range"
             min={0}
@@ -122,7 +122,7 @@ export function ViewerHud({ moduleSlug, hotspots, hasQuiz }: ViewerHudProps) {
             value={explodeFactor}
             onChange={(e) => setExplodeFactor(Number(e.target.value))}
             aria-label="Mode pisah"
-            className="w-32 cursor-pointer sm:w-36"
+            className="w-20 cursor-pointer sm:w-32"
           />
         </label>
 
@@ -131,13 +131,13 @@ export function ViewerHud({ moduleSlug, hotspots, hasQuiz }: ViewerHudProps) {
             type="button"
             onClick={() => setPhysiologyAnim(!physiologyAnim)}
             aria-pressed={physiologyAnim}
-            className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition ${
+            className={`inline-flex min-h-8 items-center gap-1 rounded-full px-2.5 text-[11px] font-semibold transition sm:min-h-9 sm:gap-1.5 sm:px-3 sm:text-xs ${
               physiologyAnim
                 ? "bg-rose-soft text-crimson-dark"
                 : "bg-sand text-muted"
             }`}
           >
-            <Activity className="h-3.5 w-3.5" />
+            <Activity className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
             {moduleSlug === "jantung" ? "Aliran Darah" : "Ventilasi"}
           </button>
         )}
@@ -146,7 +146,7 @@ export function ViewerHud({ moduleSlug, hotspots, hasQuiz }: ViewerHudProps) {
           type="button"
           onClick={handleToggleQuiz}
           disabled={!hasQuiz}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-[18px] font-semibold text-cream transition hover:opacity-90 disabled:opacity-40"
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-ink px-3.5 font-semibold text-cream transition hover:opacity-90 disabled:opacity-40 sm:min-h-11 sm:gap-2 sm:px-[18px]"
         >
           {inQuiz ? (
             <>

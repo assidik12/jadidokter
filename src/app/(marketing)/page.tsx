@@ -1,46 +1,6 @@
 import Link from "next/link";
+import { HeroGlbPreview } from "@/components/canvas/HeroGlbPreview";
 import { ALL_MOCK_MODULES } from "@/lib/mock/modulesRegistry";
-
-function HeroHeartPreview() {
-  return (
-    <div className="relative flex min-h-[380px] items-center justify-center overflow-hidden rounded-[28px] bg-stage bg-[radial-gradient(circle_at_50%_45%,#2A2F3B,#15181F_70%)] md:min-h-[480px]">
-      <svg
-        viewBox="0 0 400 400"
-        width="100%"
-        className="max-w-[380px]"
-        aria-hidden="true"
-      >
-        <path
-          d="M200 340C70 250 60 120 150 105c25-4 45 8 50 30 5-22 25-34 50-30 90 15 80 145-50 235z"
-          fill="#A4262C"
-        />
-        <rect x="150" y="30" width="34" height="90" rx="17" fill="#2B8CAE" />
-        <path
-          d="M210 120c0-60 70-70 90-30"
-          stroke="#C94A4F"
-          strokeWidth="26"
-          fill="none"
-          strokeLinecap="round"
-        />
-        <path
-          d="M200 140V300"
-          stroke="#F6F1E9"
-          strokeOpacity=".25"
-          strokeWidth="3"
-        />
-      </svg>
-      <span className="absolute left-7 top-24 rounded-full bg-cream px-3.5 py-2 text-[13px] font-semibold text-ink">
-        Aorta
-      </span>
-      <span className="absolute bottom-[120px] right-7 rounded-full bg-cream px-3.5 py-2 text-[13px] font-semibold text-ink">
-        Atrium dextrum
-      </span>
-      <span className="absolute bottom-6 left-6 text-[13px] text-[#C9CDD6]">
-        Seret untuk memutar · Scroll untuk zoom
-      </span>
-    </div>
-  );
-}
 
 const STEPS = [
   {
@@ -117,7 +77,7 @@ export default function MarketingLandingPage() {
             Untuk edukasi pra-kedokteran, bukan alat diagnosis medis.
           </p>
         </div>
-        <HeroHeartPreview />
+        <HeroGlbPreview />
       </section>
 
       <section
@@ -157,7 +117,7 @@ export default function MarketingLandingPage() {
                       {bundle.groupLabel}
                     </span>
                     <span className="text-xs font-semibold text-muted">
-                      {bundle.hotspots.length} struktur
+                      {bundle.hotspots.length} struktur · .GLB
                     </span>
                   </div>
                   <span className="font-serif text-[23px] font-semibold leading-snug">

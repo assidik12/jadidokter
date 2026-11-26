@@ -1,6 +1,14 @@
 "use client";
 
-import { Award, CheckCircle2, HelpCircle, RotateCcw, XCircle } from "lucide-react";
+import {
+  Award,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  HelpCircle,
+  RotateCcw,
+  XCircle,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { shortName } from "@/components/hud/anatomyMeta";
 import { soundManager } from "@/lib/audio/soundManager";
@@ -36,6 +44,7 @@ export function QuizOverlay({
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [result, setResult] = useState<QuizSubmitResponse | null>(null);
+  const [minimized, setMinimized] = useState(false);
 
   const currentQuestion = questions[currentIndex];
 
@@ -112,13 +121,29 @@ export function QuizOverlay({
     "inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-semibold transition disabled:opacity-40";
 
   return (
-    <div className="pointer-events-auto absolute inset-x-4 top-16 z-20 mx-auto max-w-xl rounded-2xl bg-cream p-5 text-ink shadow-xl">
+    <div className="pointer-events-auto absolute inset-x-2.5 top-11 z-20 rounded-2xl bg-cream/95 p-3.5 text-ink shadow-xl backdrop-blur sm:inset-x-auto sm:left-3 sm:top-12 sm:w-[330px] sm:p-4">
       {!result && currentQuestion ? (
         <div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.08em] text-crimson">
-            <HelpCircle className="h-3.5 w-3.5" />
-            Misi diagnostik · {currentIndex + 1} dari {questions.length}
-          </span>
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-crimson">
+              <HelpCircle className="h-3.5 w-3.5" />
+              Misi · {currentIndex + 1}/{questions.length}
+            </span>
+            <button
+              type="button"
+              onClick={() => setMinimized((prev) => !prev)}
+              aria-label={minimized ? "Perluas kartu kuis" : "Kecilkan kartu kuis"}
+              className="flex h-7 w-7 items-center justify-center rounded-lg bg-sand text-ink hover:bg-line"
+            >
+              {minimized ? (
+                <ChevronDown className="h-4 w-4" />
+              ) : (
+                <ChevronUp className="h-4 w-4" />
+              )}
+            </button>
+          </div>
+          {!minimized && (
+            <>
 
           <p className="mt-2 text-[15px] font-medium leading-relaxed">
             {currentQuestion.questionText}
@@ -172,6 +197,8 @@ export function QuizOverlay({
               </button>
             )}
           </div>
+            </>
+          )}
         </div>
       ) : result ? (
         <div>
