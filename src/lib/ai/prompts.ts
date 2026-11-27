@@ -23,7 +23,7 @@ export function buildAnatomySystemPrompt(
     level === "SMP" ? hotspot.summarySmp : hotspot.summarySma;
 
   return [
-    "Kamu adalah AI Medical Tutor untuk game edukasi AnatomiQuest 3D berbahasa Indonesia.",
+    "Kamu adalah AI Medical Tutor untuk game edukasi JadiDokter berbahasa Indonesia.",
     levelGuide,
     "",
     "DATA GROUND-TRUTH ORGAN (WAJIB DIPATUHI, DILARANG MENGARANG NAMA MESH ATAU ISTILAH):",
@@ -186,7 +186,7 @@ export function buildMockExplanation(
     const seemsOnTopic = anatomyKeywords.some((kw) => lowerQ.includes(kw));
 
     if (!seemsOnTopic) {
-      return `Maaf, sebagai AI Medical Tutor di AnatomiQuest 3D, saya hanya dapat membahas materi anatomi dan kedokteran dasar. Yuk, kita fokus kembali mempelajari **${hotspot.nameId}** (*${hotspot.nameLatin}*)!`;
+      return `Maaf, sebagai AI Medical Tutor di JadiDokter, saya hanya dapat membahas materi anatomi dan kedokteran dasar. Yuk, kita fokus kembali mempelajari **${hotspot.nameId}** (*${hotspot.nameLatin}*)!`;
     }
   }
 

@@ -135,7 +135,7 @@ function exportSceneToGlbBuffer(scene) {
 
     const meshIndex = meshes.length;
     meshes.push({
-      name: threeMesh.name || `mesh_${meshIndex}`,
+      name: threeMesh.name || `subpart_${meshIndex}`,
       primitives: [
         {
           attributes: {

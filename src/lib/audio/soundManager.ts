@@ -1,21 +1,30 @@
 "use client";
 
 import { Howl, Howler } from "howler";
+import { ttsManager } from "@/lib/audio/ttsManager";
 
-type SoundKey = "select" | "correct" | "wrong" | "levelUp" | "heartbeat";
+type SoundKey =
+  | "select"
+  | "correct"
+  | "wrong"
+  | "levelUp"
+  | "heartbeat"
+  | "breathing";
 
 const SOUND_PATHS: Record<SoundKey, string> = {
-  select: "/audio/ui_select_soft.mp3",
-  correct: "/audio/quiz_correct.mp3",
-  wrong: "/audio/quiz_wrong.mp3",
-  levelUp: "/audio/level_up_chime.mp3",
-  heartbeat: "/audio/heartbeat_lub_dub.mp3",
+  select: "/audio/ui_select_soft.wav",
+  correct: "/audio/quiz_correct.wav",
+  wrong: "/audio/quiz_wrong.wav",
+  levelUp: "/audio/level_up_chime.wav",
+  heartbeat: "/audio/heartbeat_lub_dub.wav",
+  breathing: "/audio/lung_breathing.wav",
 };
 
 class SoundManager {
   private sounds: Partial<Record<SoundKey, Howl>> = {};
   private muted = false;
   private heartbeatPlaying = false;
+  private breathingPlaying = false;
 
   private getSound(key: SoundKey, loop = false): Howl | null {
     if (typeof window === "undefined") {
@@ -23,12 +32,14 @@ class SoundManager {
     }
 
     if (!this.sounds[key]) {
+      const volume =
+        key === "heartbeat" ? 1.0 : key === "breathing" ? 0.4 : 0.55;
       this.sounds[key] = new Howl({
         src: [SOUND_PATHS[key]],
         loop,
-        volume: key === "heartbeat" ? 0.35 : 0.6,
+        volume,
         onloaderror: () => {
-          // Audio assets are optional during Sprint 1 before CDN upload
+          // Graceful no-op if audio cannot be loaded
         },
       });
     }
@@ -40,6 +51,18 @@ class SoundManager {
     this.muted = muted;
     if (typeof window !== "undefined") {
       Howler.mute(muted);
+      if (muted) {
+        ttsManager.stop();
+      } else {
+        if (this.heartbeatPlaying) {
+          const hb = this.getSound("heartbeat", true);
+          if (hb && !hb.playing()) hb.play();
+        }
+        if (this.breathingPlaying) {
+          const br = this.getSound("breathing", true);
+          if (br && !br.playing()) br.play();
+        }
+      }
     }
   }
 
@@ -75,6 +98,10 @@ class SoundManager {
       sound.stop();
       this.heartbeatPlaying = false;
     } else {
+      if (this.breathingPlaying) {
+        this.getSound("breathing", true)?.stop();
+        this.breathingPlaying = false;
+      }
       if (!this.muted) {
         sound.play();
       }
@@ -82,6 +109,34 @@ class SoundManager {
     }
 
     return this.heartbeatPlaying;
+  }
+
+  public toggleBreathing(): boolean {
+    const sound = this.getSound("breathing", true);
+    if (!sound) return false;
+
+    if (this.breathingPlaying) {
+      sound.stop();
+      this.breathingPlaying = false;
+    } else {
+      if (this.heartbeatPlaying) {
+        this.getSound("heartbeat", true)?.stop();
+        this.heartbeatPlaying = false;
+      }
+      if (!this.muted) {
+        sound.play();
+      }
+      this.breathingPlaying = true;
+    }
+
+    return this.breathingPlaying;
+  }
+
+  public stopAllAmbience(): void {
+    this.sounds.heartbeat?.stop();
+    this.sounds.breathing?.stop();
+    this.heartbeatPlaying = false;
+    this.breathingPlaying = false;
   }
 }
 

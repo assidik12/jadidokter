@@ -87,13 +87,13 @@ async function persistDemoProgress(
 
   try {
     const demoUser = await db.user.upsert({
-      where: { email: "demo@anatomiquest.id" },
+      where: { email: "demo@jadidokter.id" },
       update: {
         totalXp: { increment: xpEarned },
       },
       create: {
         name: "Siswa Pra-FK",
-        email: "demo@anatomiquest.id",
+        email: "demo@jadidokter.id",
         educationLevel: "SMA",
         totalXp: xpEarned,
       },

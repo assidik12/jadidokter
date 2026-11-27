@@ -25,7 +25,7 @@ export default function MarketingLandingPage() {
           href="/"
           className="font-serif text-2xl font-semibold text-ink no-underline"
         >
-          Anatomi<span className="text-crimson">Quest</span>
+          Jadi<span className="text-crimson">Dokter</span>
         </Link>
         <nav className="flex items-center gap-5 text-[15px] font-medium md:gap-8">
           <a href="#modul" className="hidden text-muted hover:opacity-80 sm:inline">
@@ -90,12 +90,13 @@ export default function MarketingLandingPage() {
               Kurikulum Pra-Kedokteran
             </span>
             <h2 className="mt-1 font-serif text-3xl font-medium tracking-tight">
-              12 Modul Anatomi Interaktif
+              12 Modul Sistem Anatomi
             </h2>
           </div>
           <p className="max-w-md text-[15px] text-muted">
-            Setiap modul dilengkapi model 3D, Mode Pisah, AI Medical Tutor
-            SMP/SMA, dan misi diagnostik.
+            Eksplorasi seluruh 12 sistem anatomi tubuh manusia lengkap dengan
+            model 3D interaktif, Mode Pisah, AI Medical Tutor SMP/SMA, dan misi
+            diagnostik.
           </p>
         </div>
 
@@ -104,33 +105,65 @@ export default function MarketingLandingPage() {
             const displayTitle = bundle.module.titleId.includes(":")
               ? bundle.module.titleId.split(":")[0].trim()
               : bundle.module.titleId;
+            const isReady = bundle.isReady ?? false;
+            const duration = bundle.estDuration ?? "± 15 menit";
+
+            if (isReady) {
+              return (
+                <Link
+                  key={bundle.module.id}
+                  href={`/play/${bundle.module.slug}`}
+                  className="flex flex-col justify-between gap-3 rounded-[20px] border border-line bg-white p-6 text-ink no-underline transition hover:border-crimson hover:shadow-sm"
+                >
+                  <div className="flex flex-col gap-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="rounded-full bg-[#E4F1E8] px-2.5 py-1 text-[11px] font-bold text-[#1E6B3A]">
+                        {bundle.groupLabel}
+                      </span>
+                      <span className="text-xs font-semibold text-muted">
+                        {bundle.hotspots.length} struktur · {duration}
+                      </span>
+                    </div>
+                    <span className="font-serif text-[23px] font-semibold leading-snug">
+                      {displayTitle}
+                    </span>
+                    <span className="text-[14px] leading-relaxed text-muted">
+                      {bundle.shortDesc}
+                    </span>
+                  </div>
+                  <span className="mt-1 font-semibold text-crimson">
+                    Mulai Belajar →
+                  </span>
+                </Link>
+              );
+            }
 
             return (
-              <Link
+              <div
                 key={bundle.module.id}
-                href={`/play/${bundle.module.slug}`}
-                className="flex flex-col justify-between gap-3 rounded-[20px] border border-line bg-white p-6 text-ink no-underline transition hover:border-crimson"
+                className="flex flex-col justify-between gap-3 rounded-[20px] border border-line/70 bg-white/70 p-6 text-ink/75"
               >
                 <div className="flex flex-col gap-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-full bg-[#E4F1E8] px-2.5 py-1 text-[11px] font-bold text-[#1E6B3A]">
+                    <span className="rounded-full bg-sand px-2.5 py-1 text-[11px] font-semibold text-muted">
                       {bundle.groupLabel}
                     </span>
-                    <span className="text-xs font-semibold text-muted">
-                      {bundle.hotspots.length} struktur · .GLB
+                    <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
+                      Segera
                     </span>
                   </div>
-                  <span className="font-serif text-[23px] font-semibold leading-snug">
+                  <span className="font-serif text-[23px] font-semibold leading-snug text-ink/80">
                     {displayTitle}
                   </span>
                   <span className="text-[14px] leading-relaxed text-muted">
                     {bundle.shortDesc}
                   </span>
                 </div>
-                <span className="mt-1 font-semibold text-crimson">
-                  Buka workspace →
-                </span>
-              </Link>
+                <div className="flex items-center justify-between pt-1 text-xs font-semibold text-muted">
+                  <span>{bundle.hotspots.length} struktur target</span>
+                  <span>Dalam pengembangan</span>
+                </div>
+              </div>
             );
           })}
         </div>
@@ -141,7 +174,7 @@ export default function MarketingLandingPage() {
         className="mx-auto w-full max-w-[1280px] px-6 pb-20 md:px-16"
       >
         <h2 className="font-serif text-3xl font-medium tracking-tight">
-          Cara belajar di AnatomiQuest
+          Cara belajar di JadiDokter
         </h2>
         <ol className="mt-8 grid gap-5 md:grid-cols-3">
           {STEPS.map((step, idx) => (

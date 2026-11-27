@@ -217,12 +217,12 @@ export function SkeletonAssembly() {
         return (
           <group key={part.meshName} position={pos}>
             {part.kind === "cranium" && (
-              <group>
+              <group name={part.meshName}>
                 <mesh name={part.meshName} scale={[0.92, 1.08, 1.02]} {...meshProps}>
                   <sphereGeometry args={[0.42, 24, 24]} />
                   {mat}
                 </mesh>
-                <mesh position={[0, -0.18, 0.24]} {...meshProps}>
+                <mesh name={part.meshName} position={[0, -0.18, 0.24]} {...meshProps}>
                   <boxGeometry args={[0.36, 0.26, 0.28]} />
                   {mat}
                 </mesh>
@@ -230,16 +230,16 @@ export function SkeletonAssembly() {
             )}
 
             {part.kind === "mandible" && (
-              <group>
+              <group name={part.meshName}>
                 <mesh name={part.meshName} {...meshProps}>
                   <boxGeometry args={[0.36, 0.14, 0.24]} />
                   {mat}
                 </mesh>
-                <mesh position={[-0.17, 0.12, -0.06]} {...meshProps}>
+                <mesh name={part.meshName} position={[-0.17, 0.12, -0.06]} {...meshProps}>
                   <boxGeometry args={[0.07, 0.24, 0.1]} />
                   {mat}
                 </mesh>
-                <mesh position={[0.17, 0.12, -0.06]} {...meshProps}>
+                <mesh name={part.meshName} position={[0.17, 0.12, -0.06]} {...meshProps}>
                   <boxGeometry args={[0.07, 0.24, 0.1]} />
                   {mat}
                 </mesh>
@@ -247,9 +247,9 @@ export function SkeletonAssembly() {
             )}
 
             {part.kind === "cervical" && (
-              <group>
+              <group name={part.meshName}>
                 {[0.18, 0.09, 0, -0.09, -0.18].map((yOffset, idx) => (
-                  <mesh key={idx} position={[0, yOffset, 0]} {...meshProps}>
+                  <mesh key={idx} name={part.meshName} position={[0, yOffset, 0]} {...meshProps}>
                     <cylinderGeometry args={[0.11, 0.11, 0.065, 16]} />
                     {mat}
                   </mesh>
@@ -258,7 +258,7 @@ export function SkeletonAssembly() {
             )}
 
             {part.kind === "clavicle" && (
-              <group>
+              <group name={part.meshName}>
                 <mesh
                   name={part.meshName}
                   position={[-0.36, 0, 0]}
@@ -269,6 +269,7 @@ export function SkeletonAssembly() {
                   {mat}
                 </mesh>
                 <mesh
+                  name={part.meshName}
                   position={[0.36, 0, 0]}
                   rotation={[0, 0, -Math.PI / 2 + 0.12]}
                   {...meshProps}
@@ -280,12 +281,12 @@ export function SkeletonAssembly() {
             )}
 
             {part.kind === "scapula" && (
-              <group>
+              <group name={part.meshName}>
                 <mesh name={part.meshName} position={[-0.48, 0, 0]} rotation={[0.1, 0.2, 0.15]} {...meshProps}>
                   <boxGeometry args={[0.38, 0.52, 0.06]} />
                   {mat}
                 </mesh>
-                <mesh position={[0.48, 0, 0]} rotation={[0.1, -0.2, -0.15]} {...meshProps}>
+                <mesh name={part.meshName} position={[0.48, 0, 0]} rotation={[0.1, -0.2, -0.15]} {...meshProps}>
                   <boxGeometry args={[0.38, 0.52, 0.06]} />
                   {mat}
                 </mesh>
@@ -293,16 +294,16 @@ export function SkeletonAssembly() {
             )}
 
             {part.kind === "sternum" && (
-              <group>
+              <group name={part.meshName}>
                 <mesh name={part.meshName} position={[0, 0.24, 0]} {...meshProps}>
                   <boxGeometry args={[0.2, 0.16, 0.06]} />
                   {mat}
                 </mesh>
-                <mesh position={[0, -0.04, 0]} {...meshProps}>
+                <mesh name={part.meshName} position={[0, -0.04, 0]} {...meshProps}>
                   <boxGeometry args={[0.12, 0.42, 0.05]} />
                   {mat}
                 </mesh>
-                <mesh position={[0, -0.32, 0]} {...meshProps}>
+                <mesh name={part.meshName} position={[0, -0.32, 0]} {...meshProps}>
                   <coneGeometry args={[0.05, 0.14, 12]} />
                   {mat}
                 </mesh>
@@ -310,13 +311,13 @@ export function SkeletonAssembly() {
             )}
 
             {part.kind === "ribCage" && (
-              <group>
+              <group name={part.meshName}>
                 {[0.32, 0.16, 0.0, -0.16, -0.32].map((yOffset, idx) => {
                   const radius = 0.48 + Math.sin(((idx + 1) / 6) * Math.PI) * 0.18;
                   return (
                     <mesh
                       key={idx}
-                      name={idx === 0 ? part.meshName : undefined}
+                      name={part.meshName}
                       position={[0, yOffset, 0]}
                       rotation={[Math.PI / 2, 0, 0]}
                       scale={[1.15, 0.72, 1]}
@@ -331,9 +332,9 @@ export function SkeletonAssembly() {
             )}
 
             {part.kind === "thoracic" && (
-              <group>
+              <group name={part.meshName}>
                 {[0.35, 0.21, 0.07, -0.07, -0.21, -0.35].map((yOffset, idx) => (
-                  <mesh key={idx} position={[0, yOffset, 0]} {...meshProps}>
+                  <mesh key={idx} name={part.meshName} position={[0, yOffset, 0]} {...meshProps}>
                     <cylinderGeometry args={[0.13, 0.13, 0.09, 16]} />
                     {mat}
                   </mesh>
@@ -342,18 +343,18 @@ export function SkeletonAssembly() {
             )}
 
             {part.kind === "upperLimb" && (
-              <group>
+              <group name={part.meshName}>
                 {/* Humerus */}
                 <mesh name={part.meshName} position={[0, 0.16, 0]} rotation={[0, 0, 0.12]} {...meshProps}>
                   <capsuleGeometry args={[0.06, 0.48, 8, 16]} />
                   {mat}
                 </mesh>
                 {/* Radius & Ulna */}
-                <mesh position={[-0.08, -0.38, 0.04]} rotation={[0, 0, 0.06]} {...meshProps}>
+                <mesh name={part.meshName} position={[-0.08, -0.38, 0.04]} rotation={[0, 0, 0.06]} {...meshProps}>
                   <capsuleGeometry args={[0.04, 0.42, 8, 14]} />
                   {mat}
                 </mesh>
-                <mesh position={[0.02, -0.38, -0.02]} rotation={[0, 0, 0.06]} {...meshProps}>
+                <mesh name={part.meshName} position={[0.02, -0.38, -0.02]} rotation={[0, 0, 0.06]} {...meshProps}>
                   <capsuleGeometry args={[0.04, 0.42, 8, 14]} />
                   {mat}
                 </mesh>
@@ -361,27 +362,27 @@ export function SkeletonAssembly() {
             )}
 
             {part.kind === "lowerLimb" && (
-              <group>
+              <group name={part.meshName}>
                 {/* Pelvis */}
                 <mesh name={part.meshName} position={[0, 0.28, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1.35, 0.7, 1]} {...meshProps}>
                   <torusGeometry args={[0.32, 0.085, 12, 24]} />
                   {mat}
                 </mesh>
                 {/* Femur */}
-                <mesh position={[-0.28, -0.24, 0]} rotation={[0, 0, -0.06]} {...meshProps}>
+                <mesh name={part.meshName} position={[-0.28, -0.24, 0]} rotation={[0, 0, -0.06]} {...meshProps}>
                   <capsuleGeometry args={[0.07, 0.56, 8, 16]} />
                   {mat}
                 </mesh>
-                <mesh position={[0.28, -0.24, 0]} rotation={[0, 0, 0.06]} {...meshProps}>
+                <mesh name={part.meshName} position={[0.28, -0.24, 0]} rotation={[0, 0, 0.06]} {...meshProps}>
                   <capsuleGeometry args={[0.07, 0.56, 8, 16]} />
                   {mat}
                 </mesh>
                 {/* Tibia & Fibula */}
-                <mesh position={[-0.26, -0.82, 0.02]} {...meshProps}>
+                <mesh name={part.meshName} position={[-0.26, -0.82, 0.02]} {...meshProps}>
                   <capsuleGeometry args={[0.05, 0.45, 8, 14]} />
                   {mat}
                 </mesh>
-                <mesh position={[0.26, -0.82, 0.02]} {...meshProps}>
+                <mesh name={part.meshName} position={[0.26, -0.82, 0.02]} {...meshProps}>
                   <capsuleGeometry args={[0.05, 0.45, 8, 14]} />
                   {mat}
                 </mesh>

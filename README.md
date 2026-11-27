@@ -1,6 +1,6 @@
-# AnatomiQuest 3D
+# JadiDokter
 
-**AnatomiQuest 3D** adalah *web-based 3D interactive learning game* berbahasa Indonesia untuk siswa **SMP–SMA (persiapan Fakultas Kedokteran / Pra-FK)**. Siswa dapat mengeksplorasi model anatomi 3D langsung di browser, memisahkan bagian organ (*Explode View*), mempelajari fungsi dan istilah medis (Indonesia–Latin) bersama **AI Medical Tutor** adaptif (mode SMP vs SMA), serta menuntaskan misi evaluasi *Pin-the-Organ* 3D dan kasus klinis ringan.
+**JadiDokter** adalah *web-based 3D interactive learning game* berbahasa Indonesia untuk siswa **SMP–SMA (persiapan Fakultas Kedokteran / Pra-FK)**. Siswa dapat mengeksplorasi model anatomi 3D langsung di browser, memisahkan bagian organ (*Explode View*), mempelajari fungsi dan istilah medis (Indonesia–Latin) bersama **AI Medical Tutor** adaptif (mode SMP vs SMA), serta menuntaskan misi evaluasi *Pin-the-Organ* 3D dan kasus klinis ringan.
 
 > **Disclaimer Edukasi:** Untuk tujuan edukasi pra-kedokteran, bukan alat diagnosis medis.
 

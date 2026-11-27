@@ -10,22 +10,26 @@ import { Lighting } from "@/components/canvas/Lighting";
 const HERO_GLB_PRESETS = [
   {
     slug: "jantung",
-    label: "Jantung .GLB",
+    label: "Jantung",
+    info: "16 struktur · ± 20 menit",
     url: "/models/heart-placeholder.glb",
   },
   {
     slug: "rangka",
-    label: "Rangka .GLB",
+    label: "Rangka",
+    info: "15 struktur · ± 20 menit",
     url: "/models/skeleton-placeholder.glb",
   },
   {
     slug: "saraf",
-    label: "Otak & Saraf .GLB",
+    label: "Otak & Saraf",
+    info: "9 struktur · ± 15 menit",
     url: "/models/nervous-placeholder.glb",
   },
   {
     slug: "tubuh-utuh",
-    label: "Full Body .GLB",
+    label: "Peta Tubuh",
+    info: "6 regio · ± 10 menit",
     url: "/models/fullbody-placeholder.glb",
   },
 ];
@@ -53,11 +57,11 @@ export function HeroGlbPreview() {
 
   return (
     <div className="relative flex min-h-[390px] flex-col justify-between overflow-hidden rounded-[28px] bg-stage bg-[radial-gradient(circle_at_50%_45%,#2A2F3B,#15181F_70%)] p-4 md:min-h-[480px]">
-      {/* Top Bar: GLB Badge & Quick Model Switcher */}
+      {/* Top Bar: Model Badge & Quick Switcher */}
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-cream/15 px-3 py-1.5 text-xs font-semibold text-cream backdrop-blur">
           <Box className="h-3.5 w-3.5 text-rose-400" />
-          Live 3D · {activePreset.url.replace("/models/", "")}
+          Preview 3D Interaktif · {activePreset.info}
         </span>
 
         <div className="flex flex-wrap gap-1.5">
@@ -104,7 +108,7 @@ export function HeroGlbPreview() {
       <div className="pointer-events-none relative z-10 flex items-center justify-between text-[12px] text-[#C9CDD6]">
         <span>Seret untuk memutar · Scroll untuk zoom</span>
         <span className="rounded-full bg-cream px-3 py-1 font-semibold text-ink">
-          glTF 2.0 (.glb)
+          Mode Interaktif 3D
         </span>
       </div>
     </div>

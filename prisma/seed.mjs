@@ -111,7 +111,7 @@ async function main() {
   }
 
   console.log(
-    `Seed AnatomiQuest 3D selesai: ${ALL_MOCK_MODULES.length} modul, ${totalHotspots} struktur, ${totalQuestions} soal kuis.`
+    `Seed JadiDokter selesai: ${ALL_MOCK_MODULES.length} modul, ${totalHotspots} struktur, ${totalQuestions} soal kuis.`
   );
 }
 

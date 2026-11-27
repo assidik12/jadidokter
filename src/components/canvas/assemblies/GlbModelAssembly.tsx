@@ -61,11 +61,20 @@ interface TrackedNode {
   category: string | null;
 }
 
+function isContractMeshName(name: string | null | undefined): name is string {
+  return Boolean(name && name.startsWith("mesh_") && !/^mesh_\d+$/.test(name));
+}
+
 function findContractMeshName(obj: THREE.Object3D | null): string | null {
   let curr: THREE.Object3D | null = obj;
   while (curr) {
-    if (curr.name && curr.name.startsWith("mesh_")) {
+    if (isContractMeshName(curr.name)) {
       return curr.name;
+    }
+    // Also check userData if assigned during gltf serialization or scene preparation
+    const userDataMesh = curr.userData?.meshName as string | undefined;
+    if (isContractMeshName(userDataMesh)) {
+      return userDataMesh;
     }
     curr = curr.parent;
   }
@@ -159,11 +168,14 @@ function prepareClonedScene(source: THREE.Group): {
       obj.receiveShadow = true;
     }
 
-    if (obj.name && obj.name.startsWith("mesh_")) {
+    if (isContractMeshName(obj.name)) {
       const mats: THREE.MeshStandardMaterial[] = [];
       const baseOpacities: number[] = [];
 
       obj.traverse((child) => {
+        // Tag child meshes with parent's contract meshName so raycasting on child resolves instantly
+        child.userData = { ...child.userData, meshName: obj.name };
+
         if (child instanceof THREE.Mesh && child.material) {
           const clonedMat = (
             child.material as THREE.MeshStandardMaterial

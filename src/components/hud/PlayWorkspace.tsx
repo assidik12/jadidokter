@@ -24,10 +24,27 @@ import type { ModulePayloadResponse, ReproViewFilter } from "@/types/anatomy";
 export function PlayWorkspaceSkeleton() {
   return (
     <main className="grid min-h-[calc(100dvh-44px)] gap-4 bg-cream p-4 lg:grid-cols-[280px_minmax(0,1fr)_420px] lg:grid-rows-[64px_1fr]">
-      <div className="h-16 animate-pulse rounded-2xl bg-sand lg:col-span-3" />
-      <div className="hidden animate-pulse rounded-2xl bg-sand lg:block" />
-      <div className="min-h-[420px] animate-pulse rounded-3xl bg-sand" />
-      <div className="min-h-[420px] animate-pulse rounded-3xl bg-sand" />
+      <div className="flex h-16 items-center justify-between rounded-2xl border border-line bg-white px-6 lg:col-span-3">
+        <div className="flex items-center gap-3">
+          <div className="h-9 w-9 animate-pulse rounded-xl bg-sand" />
+          <div className="flex flex-col gap-1">
+            <span className="font-serif text-lg font-semibold">Modul Anatomi</span>
+            <span className="text-xs text-muted">Memuat data modul anatomi dan model 3D...</span>
+          </div>
+        </div>
+        <div className="h-8 w-28 animate-pulse rounded-full bg-sand" />
+      </div>
+      <div className="hidden animate-pulse rounded-2xl bg-white lg:block" />
+      <div className="relative flex min-h-[420px] flex-col items-center justify-center rounded-3xl bg-stage p-6 text-center text-white">
+        <div className="h-12 w-12 animate-spin rounded-full border-4 border-slate-700 border-t-rose-500" />
+        <p className="mt-4 font-serif text-lg font-medium text-slate-200">
+          Mempersiapkan Kanvas 3D
+        </p>
+        <p className="mt-1 max-w-sm text-xs text-slate-400">
+          Memuat struktur anatomi dan sistem navigasi interaktif. Mohon tunggu sejenak...
+        </p>
+      </div>
+      <div className="hidden animate-pulse rounded-2xl bg-white lg:block" />
     </main>
   );
 }
@@ -126,17 +143,31 @@ export function PlayWorkspace() {
   if (errorMsg || !data) {
     return (
       <main className="mx-auto flex min-h-[calc(100dvh-44px)] max-w-2xl flex-col items-center justify-center p-6 text-center">
-        <h1 className="font-serif text-3xl font-semibold">Modul tidak tersedia</h1>
+        <div className="rounded-full bg-rose-100 p-4 text-crimson">
+          <ArrowLeft className="h-8 w-8" />
+        </div>
+        <h1 className="mt-4 font-serif text-3xl font-semibold">Modul belum dapat dimuat</h1>
         <p className="mt-2 text-[15px] text-muted">
-          {errorMsg ?? "Data modul tidak ditemukan."}
+          {errorMsg ?? "Data modul tidak ditemukan atau sedang dalam persiapan."}
         </p>
-        <Link
-          href="/"
-          className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl bg-crimson px-5 text-sm font-semibold text-white hover:bg-crimson-dark"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Kembali ke beranda
-        </Link>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              setLoadedSlug(null);
+              setErrorMsg(null);
+            }}
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-crimson px-5 text-sm font-semibold text-white hover:bg-crimson-dark"
+          >
+            Coba Muat Ulang
+          </button>
+          <Link
+            href="/"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-white px-5 text-sm font-semibold text-ink hover:bg-sand"
+          >
+            Kembali ke Beranda
+          </Link>
+        </div>
       </main>
     );
   }
@@ -210,6 +241,7 @@ export function PlayWorkspace() {
             {ALL_MOCK_MODULES.map((item) => (
               <option key={item.module.slug} value={item.module.slug}>
                 {item.module.titleId.split(":")[0].trim()}
+                {item.isReady ? "" : " (Segera)"}
               </option>
             ))}
           </select>
@@ -224,13 +256,12 @@ export function PlayWorkspace() {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            title="Muat file .glb kustom dari komputer"
+            title="Muat model 3D kustom dari perangkat"
             className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-line bg-cream px-2.5 py-1 text-xs font-semibold text-ink transition hover:border-crimson"
           >
             <Box className="h-3.5 w-3.5 text-crimson" />
             <span className="hidden md:inline">
-              {customGlbName ??
-                data.module.glbUrl.replace("/models/", "")}
+              {customGlbName ? `Model: ${customGlbName}` : "Ganti Model 3D"}
             </span>
             <Upload className="h-3 w-3 text-muted" />
           </button>
@@ -312,7 +343,7 @@ export function PlayWorkspace() {
       </section>
 
       {showLeft && (
-        <div className="lg:col-start-1 lg:row-start-2 lg:min-h-0 lg:overflow-hidden">
+        <div className="lg:col-start-1 lg:row-start-2 lg:flex lg:h-full lg:min-h-0 lg:flex-col lg:overflow-hidden">
           <StructureSidebar
             hotspots={data.hotspots}
             moduleSlug={data.module.slug}
@@ -322,7 +353,7 @@ export function PlayWorkspace() {
 
       {showRight && (
         <div
-          className={`m-2 lg:row-start-2 lg:m-2 lg:ml-0 lg:min-h-0 ${rightColStart}`}
+          className={`m-2 lg:row-start-2 lg:m-2 lg:ml-0 lg:flex lg:min-h-0 lg:flex-col lg:overflow-hidden ${rightColStart}`}
         >
           <AITutorPanel
             key={selectedMesh ?? "none"}

@@ -1,11 +1,22 @@
 "use client";
 
-import { Bot, Send, Sparkles } from "lucide-react";
-import { type FormEvent, useState } from "react";
+import { Bot, Send, Sparkles, Square, Volume2 } from "lucide-react";
+import {
+  type FormEvent,
+  useCallback,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { FormattedAIText } from "@/components/hud/FormattedAIText";
 import { getStructureBadge, shortName } from "@/components/hud/anatomyMeta";
+import { ttsManager } from "@/lib/audio/ttsManager";
 import { useGameStore } from "@/stores/useGameStore";
 import type { OrganHotspotDTO } from "@/types/anatomy";
+
+function subscribeNoop() {
+  return () => {};
+}
 
 interface AITutorPanelProps {
   hotspots: OrganHotspotDTO[];
@@ -24,12 +35,64 @@ export function AITutorPanel({ hotspots }: AITutorPanelProps) {
   const selectedMesh = useGameStore((s) => s.selectedMesh);
   const educationLevel = useGameStore((s) => s.educationLevel);
   const setEducationLevel = useGameStore((s) => s.setEducationLevel);
+  const isMuted = useGameStore((s) => s.isMuted);
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [cachedHint, setCachedHint] = useState(false);
+  const [speakingId, setSpeakingId] = useState<string | null>(null);
+  const [ttsLoadingId, setTtsLoadingId] = useState<string | null>(null);
+  const [autoRead, setAutoRead] = useState(false);
+
+  const ttsSupported = useSyncExternalStore(
+    subscribeNoop,
+    () => ttsManager.isSupported(),
+    () => false
+  );
+
+  useEffect(() => {
+    return () => {
+      ttsManager.stop();
+    };
+  }, []);
+
+  const startSpeaking = useCallback((id: string, text: string) => {
+    setErrorMsg(null);
+    ttsManager.speak(text, {
+      onLoading: () => {
+        setTtsLoadingId(id);
+        setSpeakingId(null);
+      },
+      onPlaying: () => {
+        setTtsLoadingId((cur) => (cur === id ? null : cur));
+        setSpeakingId(id);
+      },
+      onEnd: () => {
+        setTtsLoadingId((cur) => (cur === id ? null : cur));
+        setSpeakingId((cur) => (cur === id ? null : cur));
+      },
+      onError: (message) => {
+        setTtsLoadingId((cur) => (cur === id ? null : cur));
+        setSpeakingId((cur) => (cur === id ? null : cur));
+        setErrorMsg(message);
+      },
+    });
+  }, []);
+
+  const handleToggleSpeak = useCallback(
+    (id: string, text: string) => {
+      if (speakingId === id || ttsLoadingId === id) {
+        ttsManager.stop();
+        setSpeakingId(null);
+        setTtsLoadingId(null);
+        return;
+      }
+      startSpeaking(id, text);
+    },
+    [speakingId, ttsLoadingId, startSpeaking]
+  );
 
   const hotspot = hotspots.find((h) => h.meshName === selectedMesh);
   const badge = hotspot ? getStructureBadge(hotspot) : null;
@@ -105,6 +168,10 @@ export function AITutorPanel({ hotspots }: AITutorPanelProps) {
           }
         }
       }
+
+      if (accumulated.trim() && autoRead && !isMuted && ttsSupported) {
+        startSpeaking(`msg-${base.length}`, accumulated);
+      }
     } catch (err) {
       setErrorMsg(
         err instanceof Error
@@ -137,33 +204,51 @@ export function AITutorPanel({ hotspots }: AITutorPanelProps) {
   return (
     <section
       aria-label="AI Medical Tutor"
-      className="flex min-h-[480px] flex-col gap-4 overflow-hidden rounded-3xl border border-line bg-white p-6 lg:min-h-0"
+      className="flex min-h-[480px] flex-col gap-4 overflow-hidden rounded-3xl border border-line bg-white p-6 lg:h-full lg:min-h-0 lg:flex-1"
     >
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-2 text-[15px] font-bold">
           <Bot className="h-4 w-4 text-crimson" />
           AI Medical Tutor
         </span>
-        <div
-          role="group"
-          aria-label="Jenjang pendidikan"
-          className="flex rounded-full bg-sand p-1 text-[13px] font-semibold"
-        >
-          {(["SMP", "SMA"] as const).map((level) => (
+        <div className="flex items-center gap-2">
+          {ttsSupported && (
             <button
-              key={level}
               type="button"
-              aria-pressed={educationLevel === level}
-              onClick={() => setEducationLevel(level)}
-              className={`min-h-10 rounded-full px-4 transition ${
-                educationLevel === level
-                  ? "bg-ink text-cream"
-                  : "text-muted hover:text-ink"
+              aria-pressed={autoRead}
+              onClick={() => setAutoRead((prev) => !prev)}
+              title="Bacakan jawaban AI otomatis"
+              className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition ${
+                autoRead
+                  ? "border-crimson bg-rose-soft text-crimson-dark"
+                  : "border-line bg-cream text-muted hover:text-ink"
               }`}
             >
-              {level}
+              <Volume2 className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Auto Suara</span>
             </button>
-          ))}
+          )}
+          <div
+            role="group"
+            aria-label="Jenjang pendidikan"
+            className="flex rounded-full bg-sand p-1 text-[13px] font-semibold"
+          >
+            {(["SMP", "SMA"] as const).map((level) => (
+              <button
+                key={level}
+                type="button"
+                aria-pressed={educationLevel === level}
+                onClick={() => setEducationLevel(level)}
+                className={`min-h-10 rounded-full px-4 transition ${
+                  educationLevel === level
+                    ? "bg-ink text-cream"
+                    : "text-muted hover:text-ink"
+                }`}
+              >
+                {level}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -187,11 +272,47 @@ export function AITutorPanel({ hotspots }: AITutorPanelProps) {
               </div>
             </div>
 
-            <p className="text-[15px] leading-[1.65] text-muted">
-              {educationLevel === "SMP"
-                ? hotspot.summarySmp
-                : hotspot.summarySma}
-            </p>
+            <div className="flex flex-col gap-2">
+              <p className="text-[15px] leading-[1.65] text-muted">
+                {educationLevel === "SMP"
+                  ? hotspot.summarySmp
+                  : hotspot.summarySma}
+              </p>
+              {ttsSupported && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const summary =
+                      educationLevel === "SMP"
+                        ? hotspot.summarySmp
+                        : hotspot.summarySma;
+                    handleToggleSpeak("summary", `${name}. ${summary}`);
+                  }}
+                  className={`inline-flex min-h-8 items-center gap-1.5 self-start rounded-full border px-3 text-xs font-semibold transition ${
+                    speakingId === "summary" || ttsLoadingId === "summary"
+                      ? "border-crimson bg-rose-soft text-crimson-dark"
+                      : "border-line bg-cream text-ink hover:border-crimson"
+                  }`}
+                >
+                  {ttsLoadingId === "summary" ? (
+                    <>
+                      <Volume2 className="h-3.5 w-3.5 animate-pulse text-crimson" />
+                      Memuat suara…
+                    </>
+                  ) : speakingId === "summary" ? (
+                    <>
+                      <Square className="h-3 w-3 fill-current" />
+                      Hentikan suara
+                    </>
+                  ) : (
+                    <>
+                      <Volume2 className="h-3.5 w-3.5 text-crimson" />
+                      Bacakan ringkasan
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
 
             {messages.length === 0 && (
               <button
@@ -227,7 +348,41 @@ export function AITutorPanel({ hotspots }: AITutorPanelProps) {
                       className="mr-2 rounded-2xl border border-line bg-cream/60 p-4"
                     >
                       {msg.content ? (
-                        <FormattedAIText text={msg.content} />
+                        <div className="flex flex-col gap-2.5">
+                          <FormattedAIText text={msg.content} />
+                          {ttsSupported &&
+                            !(loading && idx === messages.length - 1) && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleToggleSpeak(`msg-${idx}`, msg.content)
+                                }
+                                className={`inline-flex min-h-8 items-center gap-1.5 self-start rounded-full border px-3 text-xs font-semibold transition ${
+                                  speakingId === `msg-${idx}` ||
+                                  ttsLoadingId === `msg-${idx}`
+                                    ? "border-crimson bg-rose-soft text-crimson-dark"
+                                    : "border-line bg-white text-ink hover:border-crimson"
+                                }`}
+                              >
+                                {ttsLoadingId === `msg-${idx}` ? (
+                                  <>
+                                    <Volume2 className="h-3.5 w-3.5 animate-pulse text-crimson" />
+                                    Memuat suara…
+                                  </>
+                                ) : speakingId === `msg-${idx}` ? (
+                                  <>
+                                    <Square className="h-3 w-3 fill-current" />
+                                    Hentikan
+                                  </>
+                                ) : (
+                                  <>
+                                    <Volume2 className="h-3.5 w-3.5 text-crimson" />
+                                    Bacakan
+                                  </>
+                                )}
+                              </button>
+                            )}
+                        </div>
                       ) : (
                         <span className="text-sm text-muted">
                           {loading ? "Menyusun penjelasan…" : ""}

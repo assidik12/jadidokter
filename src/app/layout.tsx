@@ -15,7 +15,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "AnatomiQuest 3D — Game Edukasi Anatomi Pra-Kedokteran",
+  title: "JadiDokter — Game Edukasi Anatomi 3D Pra-Kedokteran",
   description:
     "Platform belajar anatomi tubuh manusia 3D interaktif berbahasa Indonesia untuk siswa SMP dan SMA persiapan Fakultas Kedokteran.",
 };
@@ -30,7 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div className="flex-1">{children}</div>
         <footer className="border-t border-line bg-cream px-6 py-3 text-center text-xs text-muted">
           <p>
-            AnatomiQuest 3D — Untuk tujuan edukasi pra-kedokteran, bukan alat
+            JadiDokter — Untuk tujuan edukasi pra-kedokteran, bukan alat
             diagnosis medis.
           </p>
         </footer>

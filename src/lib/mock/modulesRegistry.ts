@@ -66,6 +66,8 @@ export interface ModuleBundle {
   badgeName: string;
   groupLabel: string;
   shortDesc: string;
+  isReady?: boolean;
+  estDuration?: string;
 }
 
 export const ALL_MOCK_MODULES: ModuleBundle[] = [
@@ -76,6 +78,8 @@ export const ALL_MOCK_MODULES: ModuleBundle[] = [
     badgeName: "Penjelajah Kardiovaskular",
     groupLabel: "Kardiorespirasi",
     shortDesc: "4 ruang, 4 katup, pembuluh besar, dan sirkulasi sistemik-pulmonal.",
+    isReady: true,
+    estDuration: "± 20 menit",
   },
   {
     module: SKELETON_MODULE_MOCK,
@@ -84,6 +88,8 @@ export const ALL_MOCK_MODULES: ModuleBundle[] = [
     badgeName: "Ahli Osteologi Pra-FK",
     groupLabel: "Gerak & Penunjang",
     shortDesc: "Tulang utama, anggota gerak, dan 3 jenis sendi (sinartrosis–diartrosis).",
+    isReady: true,
+    estDuration: "± 20 menit",
   },
   {
     module: MUSCLE_MODULE_MOCK,
@@ -92,6 +98,8 @@ export const ALL_MOCK_MODULES: ModuleBundle[] = [
     badgeName: "Ahli Miologi Pra-FK",
     groupLabel: "Gerak & Penunjang",
     shortDesc: "Otot rangka, polos, jantung, serta origo-insersio & fungsi otot besar.",
+    isReady: true,
+    estDuration: "± 15 menit",
   },
   {
     module: RESPIRATORY_MODULE_MOCK,
@@ -100,6 +108,8 @@ export const ALL_MOCK_MODULES: ModuleBundle[] = [
     badgeName: "Navigator Respirasi",
     groupLabel: "Kardiorespirasi",
     shortDesc: "Saluran napas atas-bawah, paru, alveolus, dan animasi ventilasi.",
+    isReady: true,
+    estDuration: "± 15 menit",
   },
   {
     module: DIGESTIVE_MODULE_MOCK,
@@ -108,6 +118,8 @@ export const ALL_MOCK_MODULES: ModuleBundle[] = [
     badgeName: "Spesialis Gastroenterologi",
     groupLabel: "Metabolisme & Ekskresi",
     shortDesc: "Saluran cerna mulut–anus serta hati, pankreas, dan kantung empedu.",
+    isReady: true,
+    estDuration: "± 20 menit",
   },
   {
     module: NERVOUS_MODULE_MOCK,
@@ -116,6 +128,8 @@ export const ALL_MOCK_MODULES: ModuleBundle[] = [
     badgeName: "Pakar Neuroanatomi",
     groupLabel: "Kontrol & Regulasi",
     shortDesc: "Lobus otak, serebelum, batang otak, medula spinalis, saraf kranial & tepi.",
+    isReady: true,
+    estDuration: "± 20 menit",
   },
   {
     module: EXCRETORY_MODULE_MOCK,
@@ -124,6 +138,8 @@ export const ALL_MOCK_MODULES: ModuleBundle[] = [
     badgeName: "Ahli Nefrologi Dasar",
     groupLabel: "Metabolisme & Ekskresi",
     shortDesc: "Ginjal, unit nefron (filtrasi–augmentasi), ureter, dan kandung kemih.",
+    isReady: true,
+    estDuration: "± 15 menit",
   },
   {
     module: ENDOCRINE_MODULE_MOCK,
@@ -132,6 +148,8 @@ export const ALL_MOCK_MODULES: ModuleBundle[] = [
     badgeName: "Pengendali Hormon",
     groupLabel: "Kontrol & Regulasi",
     shortDesc: "Kelenjar hipofisis, tiroid, adrenal, pankreas, serta hormon utamanya.",
+    isReady: true,
+    estDuration: "± 15 menit",
   },
   {
     module: REPRO_MODULE_MOCK,
@@ -140,6 +158,8 @@ export const ALL_MOCK_MODULES: ModuleBundle[] = [
     badgeName: "Dasar Embriologi & Reproduksi",
     groupLabel: "Sistem Dasar",
     shortDesc: "Anatomi reproduksi pria, wanita, dan komparasi dalam satu workspace.",
+    isReady: true,
+    estDuration: "± 15 menit",
   },
   {
     module: LYMPHATIC_MODULE_MOCK,
@@ -148,6 +168,8 @@ export const ALL_MOCK_MODULES: ModuleBundle[] = [
     badgeName: "Penjaga Imunitas",
     groupLabel: "Sistem Dasar",
     shortDesc: "Timus, limpa, nodus limfatikus, sumsum tulang, dan pembuluh limfe.",
+    isReady: true,
+    estDuration: "± 15 menit",
   },
   {
     module: INTEGUMENT_MODULE_MOCK,
@@ -156,6 +178,8 @@ export const ALL_MOCK_MODULES: ModuleBundle[] = [
     badgeName: "Dasar Dermatologi",
     groupLabel: "Sistem Dasar",
     shortDesc: "Epidermis, dermis, hipodermis, serta kelenjar keringat & folikel.",
+    isReady: true,
+    estDuration: "± 10 menit",
   },
   {
     module: FULL_BODY_MODULE_MOCK,
@@ -164,6 +188,8 @@ export const ALL_MOCK_MODULES: ModuleBundle[] = [
     badgeName: "Peta Anatomi Tubuh Utuh",
     groupLabel: "Ringkasan Tubuh",
     shortDesc: "Kepala-leher, toraks, abdomen, pelvis, serta anggota gerak atas-bawah.",
+    isReady: true,
+    estDuration: "± 10 menit",
   },
 ];
 

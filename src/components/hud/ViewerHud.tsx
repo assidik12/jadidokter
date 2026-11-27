@@ -1,7 +1,15 @@
 "use client";
 
-import { Activity, RotateCcw, Target, Volume2, VolumeX, X } from "lucide-react";
-import { useState } from "react";
+import {
+  Activity,
+  RotateCcw,
+  Target,
+  Volume2,
+  VolumeX,
+  Wind,
+  X,
+} from "lucide-react";
+import { useEffect, useState } from "react";
 import { soundManager } from "@/lib/audio/soundManager";
 import { useGameStore } from "@/stores/useGameStore";
 import type { OrganHotspotDTO } from "@/types/anatomy";
@@ -27,6 +35,13 @@ export function ViewerHud({ moduleSlug, hotspots, hasQuiz }: ViewerHudProps) {
   const resetQuiz = useGameStore((s) => s.resetQuiz);
 
   const [heartbeatOn, setHeartbeatOn] = useState(false);
+  const [breathingOn, setBreathingOn] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      soundManager.stopAllAmbience();
+    };
+  }, [moduleSlug]);
 
   const activeHotspot = hotspots.find((h) => h.meshName === selectedMesh);
   const inQuiz = gameMode === "QUIZ";
@@ -38,7 +53,13 @@ export function ViewerHud({ moduleSlug, hotspots, hasQuiz }: ViewerHudProps) {
   };
 
   const handleToggleHeartbeat = () => {
+    setBreathingOn(false);
     setHeartbeatOn(soundManager.toggleHeartbeat());
+  };
+
+  const handleToggleBreathing = () => {
+    setHeartbeatOn(false);
+    setBreathingOn(soundManager.toggleBreathing());
   };
 
   const handleToggleQuiz = () => {
@@ -83,6 +104,18 @@ export function ViewerHud({ moduleSlug, hotspots, hasQuiz }: ViewerHudProps) {
             className={`${iconButtonClass} ${heartbeatOn ? "!bg-crimson" : ""}`}
           >
             <Activity className="h-4 w-4" />
+          </button>
+        )}
+        {moduleSlug === "pernapasan" && (
+          <button
+            type="button"
+            onClick={handleToggleBreathing}
+            aria-pressed={breathingOn}
+            aria-label="Suara napas paru"
+            title="Suara napas paru"
+            className={`${iconButtonClass} ${breathingOn ? "!bg-crimson" : ""}`}
+          >
+            <Wind className="h-4 w-4" />
           </button>
         )}
         <button
